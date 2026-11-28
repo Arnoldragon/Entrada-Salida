@@ -53,14 +53,16 @@ button{cursor:pointer}
 }
 .box.static{font-size:1.35rem;font-weight:650}
 .box.static.date{font-variant-numeric:tabular-nums}
-.timewrap{display:flex;flex-direction:column;gap:.4rem}
+.timewrap{display:flex;gap:.4rem}
+.timewrap .btn{padding:.3rem .5rem;font-size:.85rem}
 .timein{
   flex:1;min-width:0;width:100%;background:var(--cell);border:1.5px solid var(--line);border-radius:8px;
-  min-height:3rem;padding:.4rem .3rem;font:inherit;font-size:1.15rem;font-weight:650;text-align:center;
-  font-variant-numeric:tabular-nums;color:var(--ink);
+  min-height:3rem;padding:.4rem .2rem;font:inherit;font-size:1.2rem;font-weight:650;text-align:center;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--ink);
 }
 .timein:hover{border-color:var(--accent)}
 @media (min-width:560px){.timein{font-size:1.35rem}}
+@media (max-width:339px){.timewrap{flex-direction:column}.timein{font-size:1.3rem}}
 .btn{
   border:1.5px solid var(--accent);background:transparent;color:var(--accent);
   border-radius:8px;padding:.45rem .8rem;font-weight:600;min-height:2.6rem;
@@ -72,8 +74,7 @@ textarea#info{
   width:100%;min-height:6.5rem;resize:vertical;background:var(--cell);
   border:1.5px solid var(--line);border-radius:8px;padding:.6rem .75rem;
 }
-.rowline{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:2.2rem;margin-top:.4rem}
-.btn.small{min-height:2.2rem;padding:.25rem .65rem;font-size:.85rem}
+.rowline{display:flex;align-items:center;justify-content:flex-end;min-height:1.3rem;margin-top:.5rem}
 .saved{font-size:.85rem;color:var(--muted)}
 .otherday{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;
   background:var(--today);border-radius:8px;padding:.45rem .7rem;margin-bottom:.8rem;font-size:.92rem}
@@ -138,15 +139,15 @@ details.backup>summary{padding:.85rem 1rem;font-weight:650;cursor:pointer}
       <div class="field">
         <label for="tin">Entrada</label>
         <div class="timewrap">
-          <input id="tin" class="timein" type="time" data-field="in">
-          <button class="btn small" type="button" data-now="in" aria-label="Poner la hora actual en Entrada">Ahora</button>
+          <input id="tin" class="timein" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" data-field="in" aria-label="Entrada (formato 24 horas)">
+          <button class="btn" type="button" data-now="in" aria-label="Poner la hora actual en Entrada">Ahora</button>
         </div>
       </div>
       <div class="field">
         <label for="tout">Salida</label>
         <div class="timewrap">
-          <input id="tout" class="timein" type="time" data-field="out">
-          <button class="btn small" type="button" data-now="out" aria-label="Poner la hora actual en Salida">Ahora</button>
+          <input id="tout" class="timein" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" data-field="out" aria-label="Salida (formato 24 horas)">
+          <button class="btn" type="button" data-now="out" aria-label="Poner la hora actual en Salida">Ahora</button>
         </div>
       </div>
     </div>
@@ -154,7 +155,7 @@ details.backup>summary{padding:.85rem 1rem;font-weight:650;cursor:pointer}
       <label for="info">Información</label>
       <textarea id="info" autocomplete="off"></textarea>
     </div>
-    <div class="rowline"><button class="btn small" id="clearTimes" type="button" hidden>Borrar horas</button><span class="saved" id="saved" role="status"></span></div>
+    <div class="rowline"><span class="saved" id="saved" role="status"></span></div>
   </section>
 
   <div class="monthbar">
@@ -235,8 +236,8 @@ function refreshTimes(){
   [['in','tin'],['out','tout']].forEach(function(c){
     var el=$(c[1]), v=rec[c[0]]||'';
     if(el.value!==v) el.value=v;
+    el.setAttribute('data-ok',v);
   });
-  $('clearTimes').hidden=!(rec.in||rec.out);
 }
 function renderEditor(){
   var d=fromISO(selected);
@@ -283,13 +284,36 @@ $('goToday').addEventListener('click',function(){
   selectDate(todayISO,false);
 });
 
-/* ---------- Horas: usan el selector de hora del propio dispositivo ---------- */
+/* ---------- Horas: mismo comportamiento que la app "Parte diario" ----------
+   Al tocar la casilla se selecciona todo el número para escribir uno nuevo.
+   Se escribe solo con dígitos (1830 -> 18:30) y al salir se ordena el formato. */
+function fixHora(v){
+  var d=String(v||'').replace(/\D/g,'').slice(0,4);
+  if(!d) return '';
+  var h,m;
+  if(d.length<=2){h=d;m='00';}
+  else if(d.length===3){h='0'+d[0];m=d.slice(1);}
+  else{h=d.slice(0,2);m=d.slice(2);}
+  h=h.padStart(2,'0');
+  return (+h<24&&+m<60)?h+':'+m:null;
+}
 ['tin','tout'].forEach(function(id){
   var el=$(id), field=el.getAttribute('data-field');
-  el.addEventListener('change',function(){ setField(field,validTime(el.value)); });
-});
-$('clearTimes').addEventListener('click',function(){
-  setField('in',''); setField('out','');
+  el.addEventListener('input',function(){
+    var d=el.value.replace(/\D/g,'').slice(0,4);
+    el.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d;
+  });
+  el.addEventListener('focus',function(){ try{el.select();}catch(e){} });
+  el.addEventListener('change',function(){
+    var f=fixHora(el.value);
+    if(f===null){
+      el.value=el.getAttribute('data-ok')||'';
+      toast('Hora no válida. Usá formato de 24 horas, por ejemplo 18:00.');
+    }else{
+      el.value=f; el.setAttribute('data-ok',f);
+      setField(field,f);
+    }
+  });
 });
 
 /* ---------- Mes ---------- */
