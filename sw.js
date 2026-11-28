@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el dispositivo para que abra sin internet.
 // Si cambiás algún archivo de la app, subí el número de versión para que se actualice.
-const CACHE = 'entrada-salida-v4';
+const CACHE = 'entrada-salida-v5';
 const ASSETS = [
   './',
   './index.html',
