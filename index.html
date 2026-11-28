@@ -2,14 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Registro de horarios</title>
+<title>Entrada-Salida</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#356854">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Horarios">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Entrada-Salida">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,7 +17,7 @@
 :root{
   --bg:#d3ddd5; --surface:#e3eae4; --cell:#edf2ed; --ink:#1d2b24; --muted:#52665a;
   --line:#a9bbae; --accent:#356854; --accent-ink:#eef4ee; --accent-soft:#c3d8c8;
-  --weekend:#d9e3db; --today:#e0d6a6; --selected:#b9d3c0; --error:#9a3b2e;
+  --weekend:#d9e3db; --today:#e0d6a6; --selected:#b9d3c0;
   --radius:10px;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
@@ -25,7 +25,7 @@
   :root{
     --bg:#141b17; --surface:#1d2823; --cell:#17211c; --ink:#d6e2da; --muted:#93a89b;
     --line:#35473d; --accent:#5f9c80; --accent-ink:#0f1a14; --accent-soft:#2a3b32;
-    --weekend:#202d27; --today:#4a4426; --selected:#2f4a3c; --error:#e08a7b;
+    --weekend:#202d27; --today:#4a4426; --selected:#2f4a3c;
   }
 }
 *{box-sizing:border-box}
@@ -35,19 +35,13 @@ body{
   color:var(--ink); background:var(--bg);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-button,input,textarea{font:inherit;color:inherit}
+button,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.wrap{max-width:760px;margin:0 auto;padding:0 .75rem 3rem}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:.75rem .75rem 3rem}
 
-.top{
-  background:var(--accent); color:var(--accent-ink);
-  padding:.9rem 1rem; display:flex; align-items:center; justify-content:space-between; gap:.75rem;
-}
-.top h1{margin:0;font-size:1.2rem;font-weight:650;letter-spacing:.01em}
-.top .net{font-size:.85rem;opacity:.9}
-
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;margin-top:.9rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
 
 /* Casillas tipo planilla */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
@@ -59,13 +53,14 @@ button{cursor:pointer}
 }
 .box.static{font-size:1.35rem;font-weight:650}
 .box.static.date{font-variant-numeric:tabular-nums}
-.timewrap{display:flex;gap:.4rem}
-.timewrap input{
-  flex:1;min-width:0;background:var(--cell);border:1.5px solid var(--line);border-radius:8px;
-  min-height:3rem;padding:.4rem .6rem;font-size:1.35rem;font-weight:650;text-align:center;
-  font-variant-numeric:tabular-nums;
+.timewrap{display:flex;flex-direction:column;gap:.4rem}
+.timein{
+  flex:1;min-width:0;width:100%;background:var(--cell);border:1.5px solid var(--line);border-radius:8px;
+  min-height:3rem;padding:.4rem .3rem;font:inherit;font-size:1.15rem;font-weight:650;text-align:center;
+  font-variant-numeric:tabular-nums;color:var(--ink);
 }
-.timewrap input[aria-invalid="true"]{border-color:var(--error)}
+.timein:hover{border-color:var(--accent)}
+@media (min-width:560px){.timein{font-size:1.35rem}}
 .btn{
   border:1.5px solid var(--accent);background:transparent;color:var(--accent);
   border-radius:8px;padding:.45rem .8rem;font-weight:600;min-height:2.6rem;
@@ -73,18 +68,16 @@ button{cursor:pointer}
 .btn:hover{background:var(--accent-soft)}
 .btn.solid{background:var(--accent);color:var(--accent-ink)}
 .btn.solid:hover{filter:brightness(1.08)}
-.btn[disabled]{opacity:.55;cursor:default}
-.timewrap .btn{padding:.3rem .65rem}
-.err{color:var(--error);font-size:.85rem;min-height:1.1rem;margin:0}
 textarea#info{
   width:100%;min-height:6.5rem;resize:vertical;background:var(--cell);
   border:1.5px solid var(--line);border-radius:8px;padding:.6rem .75rem;
 }
-.rowline{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.rowline{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:2.2rem;margin-top:.4rem}
+.btn.small{min-height:2.2rem;padding:.25rem .65rem;font-size:.85rem}
 .saved{font-size:.85rem;color:var(--muted)}
-.otherday[hidden]{display:none}
 .otherday{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;
   background:var(--today);border-radius:8px;padding:.45rem .7rem;margin-bottom:.8rem;font-size:.92rem}
+.otherday[hidden]{display:none}
 
 /* Mes */
 .monthbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:1.2rem 0 .5rem}
@@ -94,63 +87,45 @@ textarea#info{
 .sheet{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
 .hdr,.row{
   display:grid;align-items:center;column-gap:.4rem;
-  grid-template-columns:minmax(4.2rem,1fr) minmax(5rem,1fr) 3rem 3rem 3rem;
-  padding:.5rem .6rem;
+  grid-template-columns:minmax(4.5rem,1fr) minmax(5.4rem,1fr) 3.6rem 3.6rem;
+  padding:.5rem .7rem;
 }
-.hdr{background:var(--accent);color:var(--accent-ink);font-weight:650;font-size:.85rem;position:sticky;top:0;z-index:1}
+.hdr{background:var(--accent);color:var(--accent-ink);font-weight:650;font-size:.88rem}
 .hdr span:nth-child(n+3),.row span:nth-child(n+3):not(.c-info){text-align:center}
 .row{
   width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);
-  font-size:.92rem;border-radius:0;min-height:2.6rem;
+  font-size:.95rem;border-radius:0;min-height:2.6rem;
 }
-.row:nth-of-type(odd){background:transparent}
 .row.weekend{background:var(--weekend)}
 .row.today{background:var(--today)}
 .row.selected{background:var(--selected);box-shadow:inset 4px 0 0 var(--accent)}
 .row span{font-variant-numeric:tabular-nums;min-width:0}
-.row .c-hrs{color:var(--muted)}
 .row .c-info{grid-column:1/-1;color:var(--muted);font-size:.85rem;padding-top:.15rem;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.total{display:flex;justify-content:space-between;padding:.6rem .8rem;font-weight:650;
-  border-top:1.5px solid var(--line)}
+@media (min-width:560px){
+  .hdr,.row{grid-template-columns:minmax(6rem,1fr) minmax(6rem,1fr) 5rem 5rem;font-size:1rem}
+  .hdr{font-size:.92rem}
+}
 
 /* Respaldo */
 details.backup{margin-top:1.2rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 details.backup>summary{padding:.85rem 1rem;font-weight:650;cursor:pointer}
-.bk{padding:0 1rem 1rem;display:flex;flex-direction:column;gap:.9rem}
-.bk h3{margin:.2rem 0 0;font-size:1rem}
+.bk{padding:0 1rem 1rem;display:flex;flex-direction:column;gap:.8rem}
 .bk p{margin:0;color:var(--muted);font-size:.9rem}
 .btns{display:flex;gap:.5rem;flex-wrap:wrap}
-.cid{display:flex;gap:.4rem}
-.cid input{flex:1;min-width:0;background:var(--cell);border:1.5px solid var(--line);border-radius:8px;padding:.5rem .7rem}
-.help{font-size:.9rem}
-.help summary{cursor:pointer;color:var(--accent);font-weight:600}
-.help ol{margin:.5rem 0 0;padding-left:1.2rem}
-.help li{margin-bottom:.35rem}
-.help code{background:var(--cell);padding:.05rem .3rem;border-radius:4px;word-break:break-all}
 #toast{
   position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);
   background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:8px;max-width:90vw;
-  font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5
+  font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20
 }
 #toast.show{opacity:1}
-@media (min-width:560px){
-  .hdr,.row{grid-template-columns:minmax(6rem,1fr) minmax(6rem,1fr) 4rem 4rem 4rem;font-size:1rem}
-  .hdr{font-size:.92rem}
-  .row{font-size:1rem}
-}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>Registro de horarios</h1>
-  <span class="net" id="net"></span>
-</header>
-
+<h1 class="sr">Entrada-Salida</h1>
 <main class="wrap">
-  <section class="card" aria-labelledby="edTitle">
-    <h2 id="edTitle" style="position:absolute;left:-9999px">Registro del día</h2>
+  <section class="card" aria-label="Registro del día">
     <div id="otherday" class="otherday" hidden>
       <span id="otherdayTxt"></span>
       <button class="btn" id="goToday" type="button">Volver a hoy</button>
@@ -163,27 +138,23 @@ details.backup>summary{padding:.85rem 1rem;font-weight:650;cursor:pointer}
       <div class="field">
         <label for="tin">Entrada</label>
         <div class="timewrap">
-          <input id="tin" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="--:--">
-          <button class="btn" type="button" data-now="tin" aria-label="Poner la hora actual en Entrada">Ahora</button>
+          <input id="tin" class="timein" type="time" data-field="in">
+          <button class="btn small" type="button" data-now="in" aria-label="Poner la hora actual en Entrada">Ahora</button>
         </div>
       </div>
       <div class="field">
         <label for="tout">Salida</label>
         <div class="timewrap">
-          <input id="tout" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="--:--">
-          <button class="btn" type="button" data-now="tout" aria-label="Poner la hora actual en Salida">Ahora</button>
+          <input id="tout" class="timein" type="time" data-field="out">
+          <button class="btn small" type="button" data-now="out" aria-label="Poner la hora actual en Salida">Ahora</button>
         </div>
       </div>
     </div>
-    <p class="err" id="timeErr" role="alert"></p>
-    <div class="field" style="margin-top:.3rem">
+    <div class="field" style="margin-top:.9rem">
       <label for="info">Información</label>
       <textarea id="info" autocomplete="off"></textarea>
     </div>
-    <div class="rowline">
-      <span class="saved" id="saved"></span>
-      <span class="saved" id="dayHours"></span>
-    </div>
+    <div class="rowline"><button class="btn small" id="clearTimes" type="button" hidden>Borrar horas</button><span class="saved" id="saved" role="status"></span></div>
   </section>
 
   <div class="monthbar">
@@ -195,43 +166,20 @@ details.backup>summary{padding:.85rem 1rem;font-weight:650;cursor:pointer}
     </div>
   </div>
   <div class="sheet">
-    <div class="hdr" aria-hidden="true"><span>Día</span><span>Fecha</span><span>Entrada</span><span>Salida</span><span>Horas</span></div>
+    <div class="hdr" aria-hidden="true"><span>Día</span><span>Fecha</span><span>Entrada</span><span>Salida</span></div>
     <div id="rows"></div>
-    <div class="total"><span>Total del mes</span><span id="monthTotal"></span></div>
   </div>
 
-  <details class="backup" id="backup">
+  <details class="backup">
     <summary>Respaldo y copias</summary>
     <div class="bk">
-      <h3>Google Drive</h3>
-      <p>Guarda una copia de todos los días en tu Drive. Necesita internet solo en ese momento.</p>
-      <div class="cid">
-        <input id="clientId" type="text" autocomplete="off" spellcheck="false" aria-label="ID de cliente de Google">
-        <button class="btn" id="saveCid" type="button">Guardar ID</button>
-      </div>
+      <p>Guardá una copia de todos tus días como archivo. En el celular podés compartirla y elegir dónde guardarla; en la PC se descarga.</p>
       <div class="btns">
-        <button class="btn solid" id="driveUp" type="button">Respaldar en Drive</button>
-        <button class="btn" id="driveDown" type="button">Restaurar desde Drive</button>
-      </div>
-      <p id="lastBackup"></p>
-      <details class="help">
-        <summary>Cómo conseguir el ID de cliente (una sola vez)</summary>
-        <ol>
-          <li>Entrá a <code>console.cloud.google.com</code> y creá un proyecto nuevo.</li>
-          <li>En <b>APIs y servicios → Biblioteca</b>, buscá <b>Google Drive API</b> y activala.</li>
-          <li>En <b>Pantalla de consentimiento de OAuth</b>, elegí tipo <b>Externo</b>, completá nombre y correo, y agregá tu cuenta de Google como <b>usuario de prueba</b>.</li>
-          <li>En <b>Credenciales → Crear credenciales → ID de cliente de OAuth</b>, elegí <b>Aplicación web</b>.</li>
-          <li>En <b>Orígenes de JavaScript autorizados</b> agregá la dirección donde publicaste la app (solo el dominio, por ejemplo <code>https://tuusuario.github.io</code>).</li>
-          <li>Copiá el ID de cliente (termina en <code>.apps.googleusercontent.com</code>) y pegalo arriba.</li>
-        </ol>
-        <p style="margin-top:.5rem">La app solo ve el archivo de respaldo que ella misma crea, no el resto de tu Drive.</p>
-      </details>
-
-      <h3>Archivo</h3>
-      <p>También podés guardar la copia como archivo y subirla a Drive a mano, o abrir tus datos en Excel.</p>
-      <div class="btns">
-        <button class="btn" id="expJson" type="button">Guardar copia</button>
+        <button class="btn solid" id="expJson" type="button">Guardar copia</button>
         <button class="btn" id="impJson" type="button">Importar copia</button>
+      </div>
+      <p>Para abrir tus datos en Excel:</p>
+      <div class="btns">
         <button class="btn" id="expMonth" type="button">Mes en Excel (CSV)</button>
         <button class="btn" id="expAll" type="button">Todo en Excel (CSV)</button>
       </div>
@@ -239,6 +187,7 @@ details.backup>summary{padding:.85rem 1rem;font-weight:650;cursor:pointer}
     </div>
   </details>
 </main>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -253,33 +202,14 @@ function toISO(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDa
 function fromISO(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
 function fmtDate(d){return d.getDate()+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();}
 function nowHM(){var n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes());}
-
-function normTime(str){
-  var d=String(str||'').replace(/\D/g,'').slice(0,4);
-  if(!d) return '';
-  var h,m;
-  if(d.length<=2){h=+d;m=0;}
-  else if(d.length===3){h=+d[0];m=+d.slice(1);}
-  else{h=+d.slice(0,2);m=+d.slice(2);}
-  if(h>23||m>59) return null;
-  return pad(h)+':'+pad(m);
+function validTime(t){
+  var m=/^(\d\d):(\d\d)$/.exec(t||'');
+  return m&&+m[1]<24&&+m[2]<60 ? t : '';
 }
-function maskTime(str){
-  var d=String(str||'').replace(/\D/g,'').slice(0,4);
-  return d.length>2 ? d.slice(0,2)+':'+d.slice(2) : d;
-}
-function toMin(t){var m=/^(\d\d):(\d\d)$/.exec(t||'');return m?(+m[1])*60+(+m[2]):null;}
-function duration(rec){
-  if(!rec) return null;
-  var a=toMin(rec.in), b=toMin(rec.out);
-  if(a===null||b===null) return null;
-  var d=b-a; if(d<0) d+=1440;
-  return d;
-}
-function fmtDur(m){return Math.floor(m/60)+':'+pad(m%60);}
+function $(id){return document.getElementById(id);}
 
 /* ---------- Almacenamiento local ---------- */
-var KEY='registro-horarios-v1';
+var KEY='registro-horarios-v1';   // misma clave que la versión anterior: conserva los datos ya cargados
 var db=load();
 function load(){
   try{
@@ -288,44 +218,39 @@ function load(){
   }catch(e){}
   return {records:{},settings:{}};
 }
-var savedTimer;
 function persist(){
-  try{
-    localStorage.setItem(KEY,JSON.stringify(db));
-    return true;
-  }catch(e){
-    toast('No se pudo guardar en este dispositivo.');
-    return false;
-  }
+  try{ localStorage.setItem(KEY,JSON.stringify(db)); return true; }
+  catch(e){ toast('No se pudo guardar en este dispositivo.'); return false; }
 }
-function $(id){return document.getElementById(id);}
 
 /* ---------- Estado de la pantalla ---------- */
 var todayISO=toISO(new Date());
 var selected=todayISO;
 var view={y:new Date().getFullYear(),m:new Date().getMonth()};
+var elInfo=$('info');
 
 /* ---------- Editor del día ---------- */
-var elIn=$('tin'), elOut=$('tout'), elInfo=$('info');
-
+function refreshTimes(){
+  var rec=db.records[selected]||{};
+  [['in','tin'],['out','tout']].forEach(function(c){
+    var el=$(c[1]), v=rec[c[0]]||'';
+    if(el.value!==v) el.value=v;
+  });
+  $('clearTimes').hidden=!(rec.in||rec.out);
+}
 function renderEditor(){
   var d=fromISO(selected);
   var rec=db.records[selected]||{};
   $('dayName').textContent=DAYS[d.getDay()];
   $('dayDate').textContent=fmtDate(d);
-  elIn.value=rec.in||''; elOut.value=rec.out||''; elInfo.value=rec.info||'';
-  elIn.removeAttribute('aria-invalid'); elOut.removeAttribute('aria-invalid');
-  $('timeErr').textContent='';
+  elInfo.value=rec.info||'';
+  refreshTimes();
   var other=selected!==todayISO;
   $('otherday').hidden=!other;
   if(other) $('otherdayTxt').textContent='Estás viendo el '+DAYS[d.getDay()]+' '+fmtDate(d)+'.';
   $('saved').textContent='';
-  updateDayHours();
 }
-function updateDayHours(){
-  var m=duration(db.records[selected]);
-  $('dayHours').textContent = m===null ? '' : 'Horas del día: '+fmtDur(m);
-}
+var savedTimer;
 function setField(field,val){
   var rec=db.records[selected]||{};
   if(val) rec[field]=val; else delete rec[field];
@@ -336,30 +261,9 @@ function setField(field,val){
     clearTimeout(savedTimer);
     savedTimer=setTimeout(function(){$('saved').textContent='';},1800);
   }
-  updateDayHours();
+  refreshTimes();
   renderMonth();
 }
-function wireTime(el,field){
-  el.addEventListener('input',function(){
-    el.value=maskTime(el.value);
-    el.removeAttribute('aria-invalid'); $('timeErr').textContent='';
-    var digits=el.value.replace(/\D/g,'');
-    if(!digits){ setField(field,''); }
-    else if(digits.length===4){ var n=normTime(el.value); if(n) setField(field,n); }
-  });
-  el.addEventListener('blur',function(){
-    var n=normTime(el.value);
-    if(n===null){
-      el.setAttribute('aria-invalid','true');
-      $('timeErr').textContent='Hora no válida. Usá el formato 24 horas, de 00:00 a 23:59.';
-      return;
-    }
-    el.value=n;
-    var cur=(db.records[selected]||{})[field]||'';
-    if(n!==cur) setField(field,n);
-  });
-}
-wireTime(elIn,'in'); wireTime(elOut,'out');
 var infoTimer;
 elInfo.addEventListener('input',function(){
   clearTimeout(infoTimer);
@@ -372,25 +276,27 @@ elInfo.addEventListener('blur',function(){
   if(val!==cur) setField('info',val);
 });
 document.querySelectorAll('[data-now]').forEach(function(b){
-  b.addEventListener('click',function(){
-    var el=$(b.getAttribute('data-now'));
-    el.value=nowHM();
-    el.removeAttribute('aria-invalid'); $('timeErr').textContent='';
-    setField(el===elIn?'in':'out',el.value);
-  });
+  b.addEventListener('click',function(){ setField(b.getAttribute('data-now'),nowHM()); });
 });
 $('goToday').addEventListener('click',function(){
-  selectDate(todayISO,false);
   view={y:+todayISO.slice(0,4),m:+todayISO.slice(5,7)-1};
-  renderMonth();
+  selectDate(todayISO,false);
+});
+
+/* ---------- Horas: usan el selector de hora del propio dispositivo ---------- */
+['tin','tout'].forEach(function(id){
+  var el=$(id), field=el.getAttribute('data-field');
+  el.addEventListener('change',function(){ setField(field,validTime(el.value)); });
+});
+$('clearTimes').addEventListener('click',function(){
+  setField('in',''); setField('out','');
 });
 
 /* ---------- Mes ---------- */
 function renderMonth(){
   $('monthLabel').textContent=MONTHS[view.m]+' de '+view.y;
   var box=$('rows'); box.textContent='';
-  var last=new Date(view.y,view.m+1,0).getDate();
-  var total=0, frag=document.createDocumentFragment();
+  var last=new Date(view.y,view.m+1,0).getDate(), frag=document.createDocumentFragment();
   for(var i=1;i<=last;i++){
     var d=new Date(view.y,view.m,i), iso=toISO(d), rec=db.records[iso]||{};
     var b=document.createElement('button');
@@ -400,9 +306,8 @@ function renderMonth(){
     if(iso===selected) b.className+=' selected';
     b.setAttribute('data-iso',iso);
     b.setAttribute('aria-label','Editar '+DAYS[d.getDay()]+' '+fmtDate(d));
-    var du=duration(rec); if(du!==null) total+=du;
-    [[DAYS[d.getDay()],''],[fmtDate(d),''],[rec.in||'',''],[rec.out||'',''],[du===null?'':fmtDur(du),'c-hrs']].forEach(function(c){
-      var s=document.createElement('span'); s.textContent=c[0]; if(c[1]) s.className=c[1]; b.appendChild(s);
+    [DAYS[d.getDay()],fmtDate(d),rec.in||'',rec.out||''].forEach(function(t){
+      var s=document.createElement('span'); s.textContent=t; b.appendChild(s);
     });
     if(rec.info){
       var inf=document.createElement('span'); inf.className='c-info';
@@ -411,7 +316,6 @@ function renderMonth(){
     frag.appendChild(b);
   }
   box.appendChild(frag);
-  $('monthTotal').textContent=fmtDur(total)+' h';
 }
 $('rows').addEventListener('click',function(e){
   var b=e.target.closest('.row'); if(!b) return;
@@ -419,10 +323,7 @@ $('rows').addEventListener('click',function(e){
 });
 function selectDate(iso,scroll){
   selected=iso; renderEditor(); renderMonth();
-  if(scroll){
-    var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({top:0,behavior:rm?'auto':'smooth'});
-  }
+  if(scroll) window.scrollTo({top:0,behavior:reduced()?'auto':'smooth'});
 }
 function shiftMonth(n){
   var d=new Date(view.y,view.m+n,1); view={y:d.getFullYear(),m:d.getMonth()}; renderMonth();
@@ -455,8 +356,6 @@ function toast(msg){
   var t=$('toast'); t.textContent=msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show');},3500);
 }
-function updateNet(){ $('net').textContent=navigator.onLine?'':'Sin conexión'; }
-window.addEventListener('online',updateNet); window.addEventListener('offline',updateNet);
 
 /* ---------- Copias en archivo ---------- */
 function backupObject(){
@@ -468,10 +367,10 @@ function download(name,blob){
   setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},1000);
 }
 $('expJson').addEventListener('click',function(){
-  var name='registro-horarios-'+toISO(new Date())+'.json';
+  var name='entrada-salida-'+toISO(new Date())+'.json';
   var file=new File([JSON.stringify(backupObject(),null,1)],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    navigator.share({files:[file],title:'Copia de Registro de horarios'}).catch(function(e){
+    navigator.share({files:[file],title:'Copia de Entrada-Salida'}).catch(function(e){
       if(e&&e.name!=='AbortError') download(name,file);
     });
   }else{ download(name,file); toast('Copia guardada en descargas.'); }
@@ -481,7 +380,7 @@ function mergeRecords(src){
   Object.keys(src||{}).forEach(function(k){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
     var r=src[k]||{}, out={};
-    var i=normTime(r.in), o=normTime(r.out);
+    var i=validTime(r.in), o=validTime(r.out);
     if(i) out.in=i; if(o) out.out=o;
     if(typeof r.info==='string'&&r.info.trim()) out.info=r.info;
     if(out.in||out.out||out.info){ db.records[k]=out; n++; }
@@ -506,10 +405,9 @@ $('file').addEventListener('change',function(){
 });
 function csvCell(v){ v=String(v==null?'':v).replace(/\r?\n/g,' '); return '"'+v.replace(/"/g,'""')+'"'; }
 function csvRow(d,rec){
-  var du=duration(rec);
-  return [DAYS[d.getDay()],fmtDate(d),rec.in||'',rec.out||'',du===null?'':fmtDur(du),rec.info||''].map(csvCell).join(';');
+  return [DAYS[d.getDay()],fmtDate(d),rec.in||'',rec.out||'',rec.info||''].map(csvCell).join(';');
 }
-var CSV_HEAD=['Día','Fecha','Entrada','Salida','Horas','Información'].map(csvCell).join(';');
+var CSV_HEAD=['Día','Fecha','Entrada','Salida','Información'].map(csvCell).join(';');
 function saveCSV(name,lines){
   download(name,new Blob(['\ufeff'+[CSV_HEAD].concat(lines).join('\r\n')],{type:'text/csv;charset=utf-8'}));
   toast('Archivo guardado en descargas.');
@@ -517,125 +415,16 @@ function saveCSV(name,lines){
 $('expMonth').addEventListener('click',function(){
   var last=new Date(view.y,view.m+1,0).getDate(), lines=[];
   for(var i=1;i<=last;i++){ var d=new Date(view.y,view.m,i); lines.push(csvRow(d,db.records[toISO(d)]||{})); }
-  saveCSV('horarios-'+view.y+'-'+pad(view.m+1)+'.csv',lines);
+  saveCSV('entrada-salida-'+view.y+'-'+pad(view.m+1)+'.csv',lines);
 });
 $('expAll').addEventListener('click',function(){
   var lines=Object.keys(db.records).sort().map(function(k){return csvRow(fromISO(k),db.records[k]);});
   if(!lines.length){ toast('Todavía no hay días guardados.'); return; }
-  saveCSV('horarios-completo.csv',lines);
-});
-
-/* ---------- Google Drive ---------- */
-var SCOPE='https://www.googleapis.com/auth/drive.file';
-var DRIVE_FILE='registro-horarios-respaldo.json';
-var gisPromise=null;
-function loadGIS(){
-  if(window.google&&google.accounts&&google.accounts.oauth2) return Promise.resolve();
-  if(gisPromise) return gisPromise;
-  gisPromise=new Promise(function(res,rej){
-    var s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true;
-    s.onload=function(){res();};
-    s.onerror=function(){gisPromise=null; rej(new Error('Sin conexión: no se pudo cargar el acceso de Google.'));};
-    document.head.appendChild(s);
-  });
-  return gisPromise;
-}
-$('backup').addEventListener('toggle',function(){
-  if(this.open&&navigator.onLine&&db.settings.clientId) loadGIS().catch(function(){});
-});
-function showBackupInfo(){
-  $('clientId').value=db.settings.clientId||'';
-  $('lastBackup').textContent=db.settings.lastBackup
-    ? 'Último respaldo en Drive: '+fmtDate(new Date(db.settings.lastBackup))+' '+pad(new Date(db.settings.lastBackup).getHours())+':'+pad(new Date(db.settings.lastBackup).getMinutes())
-    : 'Todavía no hiciste ningún respaldo en Drive.';
-}
-$('saveCid').addEventListener('click',function(){
-  db.settings.clientId=$('clientId').value.trim(); db.settings.driveOk=false;
-  persist(); toast(db.settings.clientId?'ID guardado.':'ID borrado.');
-  if(db.settings.clientId&&navigator.onLine) loadGIS().catch(function(){});
-});
-function getToken(){
-  return new Promise(function(resolve,reject){
-    if(!db.settings.clientId) return reject(new Error('Primero pegá y guardá el ID de cliente de Google.'));
-    if(!navigator.onLine) return reject(new Error('Sin conexión. Probá de nuevo cuando tengas internet.'));
-    loadGIS().then(function(){
-      var client=google.accounts.oauth2.initTokenClient({
-        client_id:db.settings.clientId, scope:SCOPE,
-        callback:function(r){
-          if(r.error) reject(new Error('Google no autorizó el acceso ('+(r.error_description||r.error)+').'));
-          else resolve(r.access_token);
-        },
-        error_callback:function(e){
-          reject(new Error(e&&e.type==='popup_closed'?'Se cerró la ventana de Google antes de terminar.':'No se pudo abrir la ventana de Google. Tocá el botón de nuevo.'));
-        }
-      });
-      client.requestAccessToken({prompt:db.settings.driveOk?'':'consent'});
-    }).catch(reject);
-  });
-}
-function api(token,url,opts){
-  opts=opts||{}; opts.headers=Object.assign({Authorization:'Bearer '+token},opts.headers||{});
-  return fetch(url,opts).then(function(r){
-    if(!r.ok){
-      var msg='Drive respondió con error '+r.status+'.';
-      if(r.status===403) msg+=' Revisá que la API de Google Drive esté activada en tu proyecto.';
-      if(r.status===401) msg+=' Volvé a intentar para autorizar de nuevo.';
-      throw new Error(msg);
-    }
-    return r;
-  });
-}
-function findBackup(token){
-  var q=encodeURIComponent("name='"+DRIVE_FILE+"' and trashed=false");
-  return api(token,'https://www.googleapis.com/drive/v3/files?q='+q+'&spaces=drive&pageSize=1&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime)')
-    .then(function(r){return r.json();}).then(function(j){return (j.files&&j.files[0])||null;});
-}
-function createBackup(token,content){
-  var b='rh'+Date.now();
-  var body='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:DRIVE_FILE,mimeType:'application/json'})+
-    '\r\n--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+content+'\r\n--'+b+'--';
-  return api(token,'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
-    {method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:body});
-}
-function updateBackup(token,id,content){
-  return api(token,'https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',
-    {method:'PATCH',headers:{'Content-Type':'application/json; charset=UTF-8'},body:content});
-}
-function busy(btn,on){ btn.disabled=on; }
-$('driveUp').addEventListener('click',function(){
-  var btn=this; busy(btn,true); toast('Conectando con Google…');
-  var tk;
-  getToken().then(function(t){
-    tk=t; db.settings.driveOk=true; return findBackup(tk);
-  }).then(function(f){
-    var content=JSON.stringify(backupObject());
-    return f?updateBackup(tk,f.id,content):createBackup(tk,content);
-  }).then(function(){
-    db.settings.lastBackup=new Date().toISOString(); persist(); showBackupInfo();
-    toast('Respaldo guardado en Drive.');
-  }).catch(function(e){ toast(e.message||'No se pudo hacer el respaldo.'); })
-    .then(function(){ busy(btn,false); });
-});
-$('driveDown').addEventListener('click',function(){
-  var btn=this; busy(btn,true); toast('Conectando con Google…');
-  var tk;
-  getToken().then(function(t){
-    tk=t; db.settings.driveOk=true; return findBackup(tk);
-  }).then(function(f){
-    if(!f) throw new Error('No hay ningún respaldo en tu Drive todavía.');
-    return api(tk,'https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media').then(function(r){return r.json();});
-  }).then(function(o){
-    if(!o||o.app!=='registro-horarios'||!o.records) throw new Error('El archivo de Drive no es un respaldo válido.');
-    var cnt=Object.keys(o.records).length;
-    if(!confirm('El respaldo tiene '+cnt+' días. Si un día ya existe en este dispositivo, se reemplaza por el del respaldo. ¿Restaurar?')) return;
-    var n=mergeRecords(o.records); persist(); renderEditor(); renderMonth();
-    toast('Restaurados '+n+' días.');
-  }).catch(function(e){ toast(e.message||'No se pudo restaurar.'); })
-    .then(function(){ busy(btn,false); });
+  saveCSV('entrada-salida-completo.csv',lines);
 });
 
 /* ---------- Inicio ---------- */
-updateNet(); showBackupInfo(); renderEditor(); renderMonth();
+renderEditor(); renderMonth();
 if(navigator.storage&&navigator.storage.persist){ navigator.storage.persist().catch(function(){}); }
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });

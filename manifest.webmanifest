@@ -1,7 +1,7 @@
 {
-  "name": "Registro de horarios",
-  "short_name": "Horarios",
-  "description": "Registro diario de entrada y salida, con copia de seguridad en Google Drive.",
+  "name": "Entrada-Salida",
+  "short_name": "Entrada-Salida",
+  "description": "Registro diario de entrada y salida.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
