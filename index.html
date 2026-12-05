@@ -4,289 +4,557 @@
 <meta charset="utf-8">
 <title>Entrada-Salida</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#356854">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#15181C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entrada-Salida">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{
-  --bg:#d3ddd5; --surface:#e3eae4; --cell:#edf2ed; --ink:#1d2b24; --muted:#52665a;
-  --line:#a9bbae; --accent:#356854; --accent-ink:#eef4ee; --accent-soft:#c3d8c8;
-  --weekend:#d9e3db; --today:#e0d6a6; --selected:#b9d3c0;
-  --radius:10px;
+  --bg:#15181C; --surface:#1E2227; --surface2:#272C33; --line:#333A43;
+  --ink:#E8ECF1; --muted:#9AA4B2; --dim:#707A88;
+  --blue:#1A6BFF; --blue-hi:#4C8DFF; --blue-soft:rgba(76,141,255,.16);
+  --slate:#3A4558; --slate-line:#55637C; --danger:#E8786C;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#141b17; --surface:#1d2823; --cell:#17211c; --ink:#d6e2da; --muted:#93a89b;
-    --line:#35473d; --accent:#5f9c80; --accent-ink:#0f1a14; --accent-soft:#2a3b32;
-    --weekend:#202d27; --today:#4a4426; --selected:#2f4a3c;
-  }
-}
 *{box-sizing:border-box}
-html{background:var(--bg)}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{
-  margin:0; font-family:var(--font); font-size:16px; line-height:1.4;
-  color:var(--ink); background:var(--bg);
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  margin:0;font-family:var(--font);font-size:16px;line-height:1.4;color:var(--ink);background:var(--bg);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  -webkit-tap-highlight-color:transparent;
 }
-button,textarea{font:inherit;color:inherit}
+button,textarea,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:3px solid var(--blue-hi);outline-offset:2px}
+.ic{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.wrap{max-width:760px;margin:0 auto;padding:.75rem .75rem 3rem}
 
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
+/* ---------- Estructura ---------- */
+main{padding:12px 12px calc(88px + env(safe-area-inset-bottom))}
+.page{max-width:600px;margin:0 auto}
+.page[hidden]{display:none}
 
-/* Casillas tipo planilla */
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
-.field{display:flex;flex-direction:column;gap:.25rem;min-width:0}
-.field>label,.field>.lab{font-size:.88rem;color:var(--muted);font-weight:600}
-.box{
-  background:var(--cell);border:1.5px solid var(--line);border-radius:8px;
-  min-height:3rem;padding:.55rem .75rem;display:flex;align-items:center;
+/* Navegación: barra inferior en el celular, lateral en pantallas grandes */
+.nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:#1A1D22;
+  border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-.box.static{font-size:1.35rem;font-weight:650}
-.box.static.date{font-variant-numeric:tabular-nums}
-.timewrap{display:flex;gap:.4rem}
-.timewrap .btn{padding:.3rem .5rem;font-size:.85rem}
-.timein{
-  flex:1;min-width:0;width:100%;background:var(--cell);border:1.5px solid var(--line);border-radius:8px;
-  min-height:3rem;padding:.4rem .2rem;font:inherit;font-size:1.2rem;font-weight:650;text-align:center;
-  font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--ink);
+.nav .brand{display:none}
+.nav button{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:62px;padding:8px 4px;background:none;border:0;color:var(--muted);font-size:.78rem;font-weight:600;
 }
-.timein:hover{border-color:var(--accent)}
-@media (min-width:560px){.timein{font-size:1.35rem}}
-@media (max-width:339px){.timewrap{flex-direction:column}.timein{font-size:1.3rem}}
-.btn{
-  border:1.5px solid var(--accent);background:transparent;color:var(--accent);
-  border-radius:8px;padding:.45rem .8rem;font-weight:600;min-height:2.6rem;
+.nav button .ic{width:24px;height:24px}
+.nav button[aria-current="page"]{color:var(--blue-hi)}
+@media (min-width:900px){
+  .nav{top:0;right:auto;bottom:0;width:236px;flex-direction:column;gap:6px;padding:22px 14px;border-top:0;border-right:1px solid var(--line)}
+  .nav .brand{display:flex;align-items:center;gap:12px;padding:4px 6px 22px;font-weight:700;font-size:1.15rem;line-height:1.15}
+  .nav .brand img{width:46px;height:46px;border-radius:12px}
+  .nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:10px 14px;border-radius:12px;font-size:1rem}
+  .nav button[aria-current="page"]{background:var(--blue);color:#fff}
+  main{margin-left:236px;padding:24px 24px 40px}
+  .page{max-width:680px}
 }
-.btn:hover{background:var(--accent-soft)}
-.btn.solid{background:var(--accent);color:var(--accent-ink)}
-.btn.solid:hover{filter:brightness(1.08)}
-textarea#info{
-  width:100%;min-height:6.5rem;resize:vertical;background:var(--cell);
-  border:1.5px solid var(--line);border-radius:8px;padding:.6rem .75rem;
-}
-.rowline{display:flex;align-items:center;justify-content:flex-end;min-height:1.3rem;margin-top:.5rem}
-.saved{font-size:.85rem;color:var(--muted)}
-.otherday{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;
-  background:var(--today);border-radius:8px;padding:.45rem .7rem;margin-bottom:.8rem;font-size:.92rem}
-.otherday[hidden]{display:none}
 
-/* Mes */
-.monthbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:1.2rem 0 .5rem}
-.monthbar h2{margin:0;font-size:1.15rem;font-weight:650}
-.monthbar .grp{display:flex;gap:.35rem}
-.icon{min-width:2.6rem;padding:.3rem .6rem;font-size:1.2rem;line-height:1}
-.sheet{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
-.hdr,.row{
-  display:grid;align-items:center;column-gap:.4rem;
-  grid-template-columns:minmax(4.5rem,1fr) minmax(5.4rem,1fr) 3.6rem 3.6rem;
-  padding:.5rem .7rem;
+/* ---------- Día actual y hora ---------- */
+.hero{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface);
+  border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 -2px 0 var(--blue);
 }
-.hdr{background:var(--accent);color:var(--accent-ink);font-weight:650;font-size:.88rem}
-.hdr span:nth-child(n+3),.row span:nth-child(n+3):not(.c-info){text-align:center}
-.row{
-  width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);
-  font-size:.95rem;border-radius:0;min-height:2.6rem;
+.hero .ico{width:46px;height:46px;border-radius:13px;background:var(--blue-soft);color:var(--blue-hi);display:grid;place-items:center;flex:none}
+.hero .ico .ic{width:26px;height:26px}
+.hero .when{flex:1;min-width:0}
+.hero .dn{font-size:1.5rem;font-weight:700;line-height:1.1}
+.hero .dl{color:var(--muted);font-size:.86rem;margin-top:2px}
+.hero .sep{width:1px;align-self:stretch;background:var(--line);flex:none}
+.hero .clock{text-align:right;flex:none}
+.hero .hm{font-size:2.05rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.hero .lb{color:var(--muted);font-size:.8rem;margin-top:3px}
+@media (max-width:359px){.hero .ico{display:none}.hero{padding:12px}}
+
+/* ---------- Botones Entrada / Salida ---------- */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.act{
+  position:relative;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;
+  padding:16px;border-radius:20px;border:1px solid transparent;color:#fff;text-align:left;
+  transition:transform .08s ease;
 }
-.row.weekend{background:var(--weekend)}
-.row.today{background:var(--today)}
-.row.selected{background:var(--selected);box-shadow:inset 4px 0 0 var(--accent)}
-.row span{font-variant-numeric:tabular-nums;min-width:0}
-.row .c-info{grid-column:1/-1;color:var(--muted);font-size:.85rem;padding-top:.15rem;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (min-width:560px){
-  .hdr,.row{grid-template-columns:minmax(6rem,1fr) minmax(6rem,1fr) 5rem 5rem;font-size:1rem}
-  .hdr{font-size:.92rem}
+.act:active{transform:scale(.97)}
+.act .ic{width:40px;height:40px;stroke-width:1.9}
+.act b{font-size:1.55rem;line-height:1.1}
+.act small{font-size:.86rem;opacity:.92}
+.act.in{
+  background:linear-gradient(160deg,#2F80FF 0%,#1A6BFF 55%,#1457D6 100%);
+  border-color:rgba(255,255,255,.2);box-shadow:0 10px 26px rgba(26,107,255,.32);
 }
+.act.out{background:linear-gradient(160deg,#4A5870 0%,#3A4558 100%);border-color:var(--slate-line)}
+.act .badge{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.act .badge[hidden]{display:none}
+.act .badge .ic{width:14px;height:14px;stroke-width:3}
+.notebtn{
+  margin-top:10px;width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:9px;
+  background:transparent;border:1.5px solid var(--line);border-radius:14px;color:var(--ink);font-weight:600;
+}
+.notebtn .ic{width:20px;height:20px;color:var(--blue-hi)}
+.notebtn .dot{width:8px;height:8px;border-radius:50%;background:var(--blue-hi)}
+.notebtn .dot[hidden]{display:none}
+
+/* ---------- Tarjetas ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-top:12px;overflow:hidden}
+.card-h{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.card-h .ic{color:var(--blue-hi)}
+.card-h h2{margin:0;font-size:1.12rem;font-weight:700;flex:1;min-width:0}
+.sq{width:44px;height:44px;border-radius:12px;background:transparent;border:1.5px solid var(--line);color:var(--ink);display:grid;place-items:center;flex:none}
+.sq .ic{width:20px;height:20px}
+.chip{min-height:40px;padding:0 14px;border-radius:12px;background:var(--blue-soft);border:0;color:var(--blue-hi);font-weight:700}
+.chip[hidden]{display:none}
+
+/* Calendario */
+.wk,.days{display:grid;grid-template-columns:repeat(7,1fr)}
+.wk{border-top:1px solid var(--line);padding:8px 6px 4px;color:var(--muted);font-size:.8rem;text-align:center}
+.days{padding:0 6px 10px;row-gap:2px}
+.day{
+  height:52px;border:0;background:transparent;border-radius:12px;color:var(--ink);font-size:1rem;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+}
+.day.empty{visibility:hidden}
+.day.we{color:var(--dim)}
+.day .dot{width:6px;height:6px;border-radius:50%;background:transparent}
+.day.has .dot{background:var(--blue-hi)}
+.day.today{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(26,107,255,.35)}
+.day.today.has .dot{background:#fff}
+
+/* Historial */
+.hrow{
+  display:grid;grid-template-columns:1fr auto auto;align-items:center;column-gap:12px;width:100%;
+  padding:12px 14px;background:transparent;border:0;border-top:1px solid var(--line);text-align:left;color:inherit;
+}
+.hrow.today{background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue)}
+.who b{display:block;font-size:1rem}
+.who span{color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+.tm{display:flex;align-items:center;gap:6px;font-size:1rem;font-weight:600;font-variant-numeric:tabular-nums}
+.tm .ic{width:20px;height:20px}
+.tm.in .ic{color:var(--blue-hi)}
+.tm.out .ic{color:#9FB0CC}
+.tm.none{color:var(--dim);font-weight:500}
+.tm.none .ic{opacity:.45}
+.hnote{grid-column:1/-1;margin-top:7px;display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.85rem;min-width:0}
+.hnote .ic{width:15px;height:15px;color:var(--dim)}
+.hnote span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mh{padding:10px 14px 6px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;font-weight:700;background:rgba(255,255,255,.02)}
+.empty-msg{margin:0;padding:16px 14px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+@media (max-width:339px){.hrow{column-gap:8px;padding:12px 10px}}
 
 /* Respaldo */
-details.backup{margin-top:1.2rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
-details.backup>summary{padding:.85rem 1rem;font-weight:650;cursor:pointer}
-.bk{padding:0 1rem 1rem;display:flex;flex-direction:column;gap:.8rem}
-.bk p{margin:0;color:var(--muted);font-size:.9rem}
-.btns{display:flex;gap:.5rem;flex-wrap:wrap}
+.pad{padding:0 14px 16px;display:flex;flex-direction:column;gap:12px}
+.pad p{margin:0;color:var(--muted);font-size:.92rem}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{
+  min-height:48px;padding:8px 14px;border-radius:13px;border:1.5px solid var(--line);background:transparent;
+  color:var(--ink);font-weight:650;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{color:var(--danger);border-color:rgba(232,120,108,.4)}
+.btn[hidden]{display:none}
+.btn .ic{width:20px;height:20px}
+.btns .wide{grid-column:1/-1}
+
+/* ---------- Ventana del día ---------- */
+.sheetbg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
+.sheetbg[hidden]{display:none}
+.sheet{
+  width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--line);
+  border-radius:22px 22px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));
+}
+@media (min-width:600px){.sheetbg{align-items:center}.sheet{border-radius:22px}}
+.grab{width:42px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h2{margin:0 0 14px;font-size:1.2rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld label{display:block;color:var(--muted);font-size:.86rem;font-weight:600;margin-bottom:5px}
+.tin{
+  width:100%;min-height:58px;background:var(--bg);border:1.5px solid var(--line);border-radius:13px;text-align:center;
+  font-size:1.65rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;
+}
+.tin:focus{border-color:var(--blue-hi);outline:none;box-shadow:0 0 0 3px var(--blue-soft)}
+textarea{
+  width:100%;min-height:112px;resize:vertical;background:var(--bg);border:1.5px solid var(--line);
+  border-radius:13px;padding:10px 12px;
+}
+textarea:focus{border-color:var(--blue-hi);outline:none;box-shadow:0 0 0 3px var(--blue-soft)}
+.srow{display:flex;gap:10px;margin-top:14px}
+.srow .btn{flex:1}
+.saved{min-height:1.2rem;margin:8px 0 0;color:var(--muted);font-size:.85rem;text-align:right}
+
 #toast{
-  position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);
-  background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:8px;max-width:90vw;
-  font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20
+  position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;
+  background:#E8ECF1;color:#15181C;padding:.65rem 1rem;border-radius:12px;max-width:90vw;font-size:.92rem;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity .2s;text-align:center;
 }
 #toast.show{opacity:1}
-@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media (min-width:900px){#toast{bottom:24px}}
+@media (prefers-reduced-motion:reduce){#toast,.act{transition:none}}
 </style>
 </head>
 <body>
+
+<!-- Íconos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M3.5 12H14"/><path d="M10 8l4 4-4 4"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M10 12h10.5"/><path d="M16.5 8l4 4-4 4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/><path d="M14 7l3 3"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l5 5 9-10"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M8 13.5l4-4 4 4"/><path d="M5 5h14"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16M10 9v12"/></symbol>
+</svg>
+
 <h1 class="sr">Entrada-Salida</h1>
-<main class="wrap">
-  <section class="card" aria-label="Registro del día">
-    <div id="otherday" class="otherday" hidden>
-      <span id="otherdayTxt"></span>
-      <button class="btn" id="goToday" type="button">Volver a hoy</button>
-    </div>
-    <div class="grid2">
-      <div class="field"><span class="lab">Día</span><div class="box static" id="dayName"></div></div>
-      <div class="field"><span class="lab">Fecha</span><div class="box static date" id="dayDate"></div></div>
-    </div>
-    <div class="grid2" style="margin-top:.7rem">
-      <div class="field">
-        <label for="tin">Entrada</label>
-        <div class="timewrap">
-          <input id="tin" class="timein" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" data-field="in" aria-label="Entrada (formato 24 horas)">
-          <button class="btn" type="button" data-now="in" aria-label="Poner la hora actual en Entrada">Ahora</button>
-        </div>
+
+<main>
+  <!-- ===== MES ===== -->
+  <section class="page" id="v-mes" aria-label="Mes">
+    <div class="hero">
+      <div class="ico"><svg class="ic"><use href="#i-cal"/></svg></div>
+      <div class="when">
+        <div class="dn" id="dayName"></div>
+        <div class="dl" id="dayLine"></div>
       </div>
-      <div class="field">
-        <label for="tout">Salida</label>
-        <div class="timewrap">
-          <input id="tout" class="timein" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="00:00" data-field="out" aria-label="Salida (formato 24 horas)">
-          <button class="btn" type="button" data-now="out" aria-label="Poner la hora actual en Salida">Ahora</button>
-        </div>
+      <div class="sep"></div>
+      <div class="clock">
+        <div class="hm" id="clock">--:--</div>
+        <div class="lb">Hora actual</div>
       </div>
     </div>
-    <div class="field" style="margin-top:.9rem">
-      <label for="info">Información</label>
-      <textarea id="info" autocomplete="off"></textarea>
+
+    <div class="actions">
+      <button class="act in" id="bIn" type="button">
+        <span class="badge" id="bInOk" hidden><svg class="ic"><use href="#i-check"/></svg></span>
+        <svg class="ic"><use href="#i-in"/></svg>
+        <b>Entrada</b><small id="bInTxt">Registrar entrada</small>
+      </button>
+      <button class="act out" id="bOut" type="button">
+        <span class="badge" id="bOutOk" hidden><svg class="ic"><use href="#i-check"/></svg></span>
+        <svg class="ic"><use href="#i-out"/></svg>
+        <b>Salida</b><small id="bOutTxt">Registrar salida</small>
+      </button>
     </div>
-    <div class="rowline"><span class="saved" id="saved" role="status"></span></div>
+    <button class="notebtn" id="bNote" type="button">
+      <svg class="ic"><use href="#i-note"/></svg><span>Anotación del día</span><span class="dot" id="noteDot" hidden></span>
+    </button>
+
+    <div class="card">
+      <div class="card-h">
+        <svg class="ic"><use href="#i-cal"/></svg>
+        <h2 id="calTitle"></h2>
+        <button class="chip" id="thisM" type="button" hidden>Hoy</button>
+        <button class="sq" id="prevM" type="button" aria-label="Mes anterior"><svg class="ic"><use href="#i-prev"/></svg></button>
+        <button class="sq" id="nextM" type="button" aria-label="Mes siguiente"><svg class="ic"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="wk" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+      <div class="days" id="days"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><svg class="ic"><use href="#i-list"/></svg><h2>Historial del mes</h2></div>
+      <div id="monthList"></div>
+    </div>
   </section>
 
-  <div class="monthbar">
-    <h2 id="monthLabel"></h2>
-    <div class="grp">
-      <button class="btn icon" id="prevM" type="button" aria-label="Mes anterior">‹</button>
-      <button class="btn" id="thisM" type="button">Hoy</button>
-      <button class="btn icon" id="nextM" type="button" aria-label="Mes siguiente">›</button>
+  <!-- ===== HISTORIAL COMPLETO ===== -->
+  <section class="page" id="v-hist" aria-label="Historial" hidden>
+    <div class="card" style="margin-top:0">
+      <div class="card-h"><svg class="ic"><use href="#i-list"/></svg><h2>Historial</h2></div>
+      <div id="allList"></div>
     </div>
-  </div>
-  <div class="sheet">
-    <div class="hdr" aria-hidden="true"><span>Día</span><span>Fecha</span><span>Entrada</span><span>Salida</span></div>
-    <div id="rows"></div>
-  </div>
+  </section>
 
-  <details class="backup">
-    <summary>Respaldo y copias</summary>
-    <div class="bk">
-      <p>Guardá una copia de todos tus días como archivo. En el celular podés compartirla y elegir dónde guardarla; en la PC se descarga.</p>
-      <div class="btns">
-        <button class="btn solid" id="expJson" type="button">Guardar copia</button>
-        <button class="btn" id="impJson" type="button">Importar copia</button>
+  <!-- ===== RESPALDO ===== -->
+  <section class="page" id="v-resp" aria-label="Respaldo" hidden>
+    <div class="card" style="margin-top:0">
+      <div class="card-h"><svg class="ic"><use href="#i-save"/></svg><h2>Respaldo</h2></div>
+      <div class="pad">
+        <p>Guardá una copia de todos tus días como archivo. En el celular podés compartirla y elegir dónde guardarla; en la PC se descarga.</p>
+        <div class="btns">
+          <button class="btn primary" id="expJson" type="button"><svg class="ic"><use href="#i-save"/></svg>Guardar copia</button>
+          <button class="btn" id="impJson" type="button"><svg class="ic"><use href="#i-up"/></svg>Importar copia</button>
+        </div>
+        <p>Para abrir tus datos en Excel:</p>
+        <div class="btns">
+          <button class="btn" id="expMonth" type="button"><svg class="ic"><use href="#i-sheet"/></svg>Mes en Excel (CSV)</button>
+          <button class="btn" id="expAll" type="button"><svg class="ic"><use href="#i-sheet"/></svg>Todo en Excel (CSV)</button>
+        </div>
+        <p id="monthHint"></p>
+        <input id="file" type="file" accept=".json,application/json" hidden>
       </div>
-      <p>Para abrir tus datos en Excel:</p>
-      <div class="btns">
-        <button class="btn" id="expMonth" type="button">Mes en Excel (CSV)</button>
-        <button class="btn" id="expAll" type="button">Todo en Excel (CSV)</button>
-      </div>
-      <input id="file" type="file" accept=".json,application/json" hidden>
     </div>
-  </details>
+  </section>
 </main>
 
+<nav class="nav" aria-label="Secciones">
+  <div class="brand"><img src="icon-192.png" alt=""><span>Entrada-<br>Salida</span></div>
+  <button type="button" data-view="mes" aria-current="page"><svg class="ic"><use href="#i-cal"/></svg><span>Mes</span></button>
+  <button type="button" data-view="hist"><svg class="ic"><use href="#i-list"/></svg><span>Historial</span></button>
+  <button type="button" data-view="resp"><svg class="ic"><use href="#i-save"/></svg><span>Respaldo</span></button>
+</nav>
+
+<!-- Ventana para ver o corregir un día -->
+<div class="sheetbg" id="sheetbg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="shTitle"></h2>
+    <div class="two">
+      <div class="fld"><label for="sIn">Entrada</label>
+        <input class="tin" id="sIn" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="5" placeholder="00:00" data-field="in"></div>
+      <div class="fld"><label for="sOut">Salida</label>
+        <input class="tin" id="sOut" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="5" placeholder="00:00" data-field="out"></div>
+    </div>
+    <div class="fld" style="margin-top:14px"><label for="sNote">Anotación</label>
+      <textarea id="sNote" autocomplete="off"></textarea></div>
+    <p class="saved" id="shSaved" role="status"></p>
+    <div class="srow">
+      <button class="btn danger" id="shDel" type="button">Borrar día</button>
+      <button class="btn primary" id="shClose" type="button">Listo</button>
+    </div>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
 'use strict';
 
-/* ---------- Utilidades de fecha y hora ---------- */
-var DAYS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-var MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+/* ---------- Utilidades ---------- */
+var DAYS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+var MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function $(id){return document.getElementById(id);}
 function pad(n){return String(n).padStart(2,'0');}
 function toISO(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function fromISO(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
 function fmtDate(d){return d.getDate()+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();}
 function nowHM(){var n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes());}
-function validTime(t){
-  var m=/^(\d\d):(\d\d)$/.exec(t||'');
-  return m&&+m[1]<24&&+m[2]<60 ? t : '';
+function validTime(t){var m=/^(\d\d):(\d\d)$/.exec(t||'');return m&&+m[1]<24&&+m[2]<60?t:'';}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function icon(id){
+  var NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg'),u=document.createElementNS(NS,'use');
+  s.setAttribute('class','ic');s.setAttribute('aria-hidden','true');u.setAttribute('href','#'+id);s.appendChild(u);return s;
 }
-function $(id){return document.getElementById(id);}
 
-/* ---------- Almacenamiento local ---------- */
-var KEY='registro-horarios-v1';   // misma clave que la versión anterior: conserva los datos ya cargados
+/* ---------- Datos guardados en el dispositivo ---------- */
+var KEY='registro-horarios-v1';   // misma clave de siempre: conserva los días ya cargados
 var db=load();
 function load(){
-  try{
-    var r=JSON.parse(localStorage.getItem(KEY));
-    if(r&&r.records){ r.settings=r.settings||{}; return r; }
-  }catch(e){}
+  try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&r.records){r.settings=r.settings||{};return r;}}catch(e){}
   return {records:{},settings:{}};
 }
 function persist(){
-  try{ localStorage.setItem(KEY,JSON.stringify(db)); return true; }
-  catch(e){ toast('No se pudo guardar en este dispositivo.'); return false; }
+  try{localStorage.setItem(KEY,JSON.stringify(db));return true;}
+  catch(e){toast('No se pudo guardar en este dispositivo.');return false;}
 }
 
-/* ---------- Estado de la pantalla ---------- */
+/* ---------- Estado ---------- */
 var todayISO=toISO(new Date());
-var selected=todayISO;
-var view={y:new Date().getFullYear(),m:new Date().getMonth()};
-var elInfo=$('info');
+var view={y:+todayISO.slice(0,4),m:+todayISO.slice(5,7)-1};
+var currentView='mes';
 
-/* ---------- Editor del día ---------- */
-function refreshTimes(){
-  var rec=db.records[selected]||{};
-  [['in','tin'],['out','tout']].forEach(function(c){
-    var el=$(c[1]), v=rec[c[0]]||'';
-    if(el.value!==v) el.value=v;
-    el.setAttribute('data-ok',v);
+/* ---------- Guardar un dato de un día ---------- */
+var savedTimer;
+function setRecord(iso,field,val){
+  var rec=db.records[iso]||{};
+  if(val) rec[field]=val; else delete rec[field];
+  if(!rec.in&&!rec.out&&!rec.info) delete db.records[iso]; else db.records[iso]=rec;
+  var ok=persist();
+  if(editing===iso){
+    $('shDel').hidden=!db.records[iso];
+    if(ok){
+      $('shSaved').textContent='Guardado';
+      clearTimeout(savedTimer);savedTimer=setTimeout(function(){$('shSaved').textContent='';},1800);
+    }
+  }
+  renderAll();
+}
+
+/* ---------- Pantalla Mes: día y hora ---------- */
+function renderToday(){
+  var d=new Date(), rec=db.records[todayISO]||{};
+  $('dayName').textContent=DAYS[fromISO(todayISO).getDay()];
+  var t=fromISO(todayISO);
+  $('dayLine').textContent=t.getDate()+' de '+MONTHS[t.getMonth()].toLowerCase()+' de '+t.getFullYear();
+  $('bInTxt').textContent=rec.in?'Registrada '+rec.in:'Registrar entrada';
+  $('bOutTxt').textContent=rec.out?'Registrada '+rec.out:'Registrar salida';
+  $('bInOk').hidden=!rec.in; $('bOutOk').hidden=!rec.out;
+  $('noteDot').hidden=!rec.info;
+}
+var lastClock='';
+function tick(){
+  var s=nowHM();
+  if(s!==lastClock){lastClock=s;$('clock').textContent=s;}
+  checkNewDay();
+}
+function checkNewDay(){
+  var t=toISO(new Date());
+  if(t===todayISO) return;
+  var wasCurrentMonth=(view.y===+todayISO.slice(0,4)&&view.m===+todayISO.slice(5,7)-1);
+  todayISO=t;
+  if(wasCurrentMonth) view={y:+t.slice(0,4),m:+t.slice(5,7)-1};
+  renderAll();
+}
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick();});
+window.addEventListener('focus',tick);
+
+/* Entrada / Salida: registran la hora actual de hoy */
+function stamp(field){
+  var rec=db.records[todayISO]||{}, now=nowHM(), name=field==='in'?'entrada':'salida';
+  if(rec[field]&&!confirm('Ya hay una '+name+' registrada a las '+rec[field]+'. ¿Reemplazarla por '+now+'?')) return;
+  setRecord(todayISO,field,now);
+  toast((field==='in'?'Entrada':'Salida')+' registrada: '+now);
+}
+$('bIn').addEventListener('click',function(){stamp('in');});
+$('bOut').addEventListener('click',function(){stamp('out');});
+$('bNote').addEventListener('click',function(){openSheet(todayISO,true,this);});
+
+/* ---------- Calendario ---------- */
+function renderCalendar(){
+  $('calTitle').textContent=MONTHS[view.m]+' de '+view.y;
+  $('thisM').hidden=(view.y===+todayISO.slice(0,4)&&view.m===+todayISO.slice(5,7)-1);
+  var box=$('days');box.textContent='';
+  var first=(new Date(view.y,view.m,1).getDay()+6)%7, last=new Date(view.y,view.m+1,0).getDate();
+  for(var i=0;i<first;i++) box.appendChild(el('div','day empty'));
+  for(var n=1;n<=last;n++){
+    var d=new Date(view.y,view.m,n), iso=toISO(d), has=!!db.records[iso], we=d.getDay()===0||d.getDay()===6;
+    var b=el('button','day'+(we?' we':'')+(iso===todayISO?' today':'')+(has?' has':''));
+    b.type='button';b.setAttribute('data-iso',iso);
+    b.setAttribute('aria-label',n+' de '+MONTHS[view.m].toLowerCase()+(iso===todayISO?', hoy':'')+(has?', con registro':''));
+    b.appendChild(el('span','',String(n)));b.appendChild(el('span','dot'));
+    box.appendChild(b);
+  }
+}
+$('days').addEventListener('click',function(e){
+  var b=e.target.closest('.day[data-iso]');if(b) openSheet(b.getAttribute('data-iso'),false,b);
+});
+function shiftMonth(n){var d=new Date(view.y,view.m+n,1);view={y:d.getFullYear(),m:d.getMonth()};renderAll();}
+$('prevM').addEventListener('click',function(){shiftMonth(-1);});
+$('nextM').addEventListener('click',function(){shiftMonth(1);});
+$('thisM').addEventListener('click',function(){view={y:+todayISO.slice(0,4),m:+todayISO.slice(5,7)-1};renderAll();});
+
+/* ---------- Historial ---------- */
+function makeRow(iso){
+  var d=fromISO(iso), rec=db.records[iso]||{};
+  var b=el('button','hrow'+(iso===todayISO?' today':''));
+  b.type='button';b.setAttribute('data-iso',iso);
+  b.setAttribute('aria-label','Abrir '+DAYS[d.getDay()]+' '+fmtDate(d));
+  var who=el('div','who');who.appendChild(el('b','',DAYS[d.getDay()]));who.appendChild(el('span','',fmtDate(d)));
+  b.appendChild(who);
+  [['in','i-in'],['out','i-out']].forEach(function(c){
+    var t=el('div','tm '+c[0]+(rec[c[0]]?'':' none'));
+    t.appendChild(icon(c[1]));t.appendChild(el('span','',rec[c[0]]||'--:--'));b.appendChild(t);
+  });
+  if(rec.info){
+    var n=el('div','hnote');n.appendChild(icon('i-note'));n.appendChild(el('span','',rec.info.replace(/\s+/g,' ')));b.appendChild(n);
+  }
+  return b;
+}
+function renderMonthList(){
+  var box=$('monthList');box.textContent='';
+  var pre=view.y+'-'+pad(view.m+1)+'-';
+  var keys=Object.keys(db.records).filter(function(k){return k.indexOf(pre)===0;}).sort().reverse();
+  if(!keys.length){box.appendChild(el('p','empty-msg','Todavía no hay registros en este mes.'));return;}
+  keys.forEach(function(k){box.appendChild(makeRow(k));});
+}
+function renderAllList(){
+  var box=$('allList');box.textContent='';
+  var keys=Object.keys(db.records).sort().reverse();
+  if(!keys.length){box.appendChild(el('p','empty-msg','Todavía no hay registros. Tocá Entrada en la pantalla Mes para registrar el primero.'));return;}
+  var lastMonth='';
+  keys.forEach(function(k){
+    var mk=k.slice(0,7);
+    if(mk!==lastMonth){lastMonth=mk;box.appendChild(el('div','mh',MONTHS[+k.slice(5,7)-1]+' de '+k.slice(0,4)));}
+    box.appendChild(makeRow(k));
   });
 }
-function renderEditor(){
-  var d=fromISO(selected);
-  var rec=db.records[selected]||{};
-  $('dayName').textContent=DAYS[d.getDay()];
-  $('dayDate').textContent=fmtDate(d);
-  elInfo.value=rec.info||'';
-  refreshTimes();
-  var other=selected!==todayISO;
-  $('otherday').hidden=!other;
-  if(other) $('otherdayTxt').textContent='Estás viendo el '+DAYS[d.getDay()]+' '+fmtDate(d)+'.';
-  $('saved').textContent='';
-}
-var savedTimer;
-function setField(field,val){
-  var rec=db.records[selected]||{};
-  if(val) rec[field]=val; else delete rec[field];
-  if(!rec.in&&!rec.out&&!rec.info) delete db.records[selected];
-  else db.records[selected]=rec;
-  if(persist()){
-    $('saved').textContent='Guardado';
-    clearTimeout(savedTimer);
-    savedTimer=setTimeout(function(){$('saved').textContent='';},1800);
-  }
-  refreshTimes();
-  renderMonth();
-}
-var infoTimer;
-elInfo.addEventListener('input',function(){
-  clearTimeout(infoTimer);
-  infoTimer=setTimeout(function(){ setField('info',elInfo.value.trim()?elInfo.value:''); },300);
-});
-elInfo.addEventListener('blur',function(){
-  clearTimeout(infoTimer);
-  var cur=(db.records[selected]||{}).info||'';
-  var val=elInfo.value.trim()?elInfo.value:'';
-  if(val!==cur) setField('info',val);
-});
-document.querySelectorAll('[data-now]').forEach(function(b){
-  b.addEventListener('click',function(){ setField(b.getAttribute('data-now'),nowHM()); });
-});
-$('goToday').addEventListener('click',function(){
-  view={y:+todayISO.slice(0,4),m:+todayISO.slice(5,7)-1};
-  selectDate(todayISO,false);
+['monthList','allList'].forEach(function(id){
+  $(id).addEventListener('click',function(e){
+    var b=e.target.closest('.hrow');if(b) openSheet(b.getAttribute('data-iso'),false,b);
+  });
 });
 
-/* ---------- Horas: mismo comportamiento que la app "Parte diario" ----------
-   Al tocar la casilla se selecciona todo el número para escribir uno nuevo.
-   Se escribe solo con dígitos (1830 -> 18:30) y al salir se ordena el formato. */
+function renderAll(){
+  renderToday();renderCalendar();renderMonthList();
+  if(currentView==='hist') renderAllList();
+  $('monthHint').textContent='“Mes en Excel” guarda '+MONTHS[view.m].toLowerCase()+' de '+view.y+' (el mes que estás viendo en la pantalla Mes).';
+}
+
+/* ---------- Secciones ---------- */
+function showView(name){
+  currentView=name;
+  ['mes','hist','resp'].forEach(function(v){$('v-'+v).hidden=(v!==name);});
+  document.querySelectorAll('.nav [data-view]').forEach(function(b){
+    if(b.getAttribute('data-view')===name) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  renderAll();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav [data-view]').forEach(function(b){
+  b.addEventListener('click',function(){showView(b.getAttribute('data-view'));});
+});
+
+/* ---------- Ventana del día (corregir horas / anotación) ---------- */
+var editing=null, opener=null, noteTimer;
+function setTime(inp,v){inp.value=v;inp.setAttribute('data-ok',v);}
+function openSheet(iso,focusNote,openerEl){
+  editing=iso;opener=openerEl||null;
+  var d=fromISO(iso), rec=db.records[iso]||{};
+  $('shTitle').textContent=DAYS[d.getDay()]+' '+fmtDate(d)+(iso===todayISO?' · hoy':'');
+  setTime($('sIn'),rec.in||'');setTime($('sOut'),rec.out||'');
+  $('sNote').value=rec.info||'';
+  $('shDel').hidden=!db.records[iso];
+  $('shSaved').textContent='';
+  $('sheetbg').hidden=false;
+  document.body.style.overflow='hidden';
+  if(focusNote) setTimeout(function(){$('sNote').focus();},60); else $('shClose').focus({preventScroll:true});
+}
+function noteValue(){var v=$('sNote').value;return v.trim()?v:'';}
+function flushNote(){
+  clearTimeout(noteTimer);
+  if(editing===null) return;
+  var cur=(db.records[editing]||{}).info||'', v=noteValue();
+  if(v!==cur) setRecord(editing,'info',v);
+}
+function closeSheet(){
+  flushNote();
+  $('sheetbg').hidden=true;document.body.style.overflow='';
+  editing=null;
+  if(opener&&opener.focus&&document.body.contains(opener)) opener.focus({preventScroll:true});
+}
+$('shClose').addEventListener('click',closeSheet);
+$('sheetbg').addEventListener('click',function(e){if(e.target===this) closeSheet();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('sheetbg').hidden) closeSheet();});
+$('sNote').addEventListener('input',function(){
+  clearTimeout(noteTimer);
+  var iso=editing;
+  noteTimer=setTimeout(function(){if(editing===iso) setRecord(iso,'info',noteValue());},350);
+});
+$('sNote').addEventListener('blur',flushNote);
+$('shDel').addEventListener('click',function(){
+  if(!editing||!confirm('¿Borrar todo lo registrado en este día?')) return;
+  delete db.records[editing];persist();
+  var iso=editing;editing=null;
+  $('sheetbg').hidden=true;document.body.style.overflow='';
+  renderAll();toast('Día borrado.');
+  if(opener&&opener.focus&&document.body.contains(opener)) opener.focus({preventScroll:true});
+  void iso;
+});
+
+/* Casillas de hora: se escriben con números (1830 -> 18:30), al tocar queda todo seleccionado */
 function fixHora(v){
   var d=String(v||'').replace(/\D/g,'').slice(0,4);
   if(!d) return '';
@@ -297,98 +565,38 @@ function fixHora(v){
   h=h.padStart(2,'0');
   return (+h<24&&+m<60)?h+':'+m:null;
 }
-['tin','tout'].forEach(function(id){
-  var el=$(id), field=el.getAttribute('data-field');
-  el.addEventListener('input',function(){
-    var d=el.value.replace(/\D/g,'').slice(0,4);
-    el.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d;
+['sIn','sOut'].forEach(function(id){
+  var inp=$(id), field=inp.getAttribute('data-field');
+  inp.addEventListener('input',function(){
+    var d=inp.value.replace(/\D/g,'').slice(0,4);
+    inp.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d;
   });
-  el.addEventListener('focus',function(){ try{el.select();}catch(e){} });
-  el.addEventListener('change',function(){
-    var f=fixHora(el.value);
+  inp.addEventListener('focus',function(){try{inp.select();}catch(e){}});
+  inp.addEventListener('change',function(){
+    var f=fixHora(inp.value);
     if(f===null){
-      el.value=el.getAttribute('data-ok')||'';
+      inp.value=inp.getAttribute('data-ok')||'';
       toast('Hora no válida. Usá formato de 24 horas, por ejemplo 18:00.');
     }else{
-      el.value=f; el.setAttribute('data-ok',f);
-      setField(field,f);
+      inp.value=f;inp.setAttribute('data-ok',f);
+      setRecord(editing,field,f);
     }
   });
 });
-
-/* ---------- Mes ---------- */
-function renderMonth(){
-  $('monthLabel').textContent=MONTHS[view.m]+' de '+view.y;
-  var box=$('rows'); box.textContent='';
-  var last=new Date(view.y,view.m+1,0).getDate(), frag=document.createDocumentFragment();
-  for(var i=1;i<=last;i++){
-    var d=new Date(view.y,view.m,i), iso=toISO(d), rec=db.records[iso]||{};
-    var b=document.createElement('button');
-    b.type='button'; b.className='row';
-    if(d.getDay()===0||d.getDay()===6) b.className+=' weekend';
-    if(iso===todayISO) b.className+=' today';
-    if(iso===selected) b.className+=' selected';
-    b.setAttribute('data-iso',iso);
-    b.setAttribute('aria-label','Editar '+DAYS[d.getDay()]+' '+fmtDate(d));
-    [DAYS[d.getDay()],fmtDate(d),rec.in||'',rec.out||''].forEach(function(t){
-      var s=document.createElement('span'); s.textContent=t; b.appendChild(s);
-    });
-    if(rec.info){
-      var inf=document.createElement('span'); inf.className='c-info';
-      inf.textContent=rec.info.replace(/\s+/g,' '); b.appendChild(inf);
-    }
-    frag.appendChild(b);
-  }
-  box.appendChild(frag);
-}
-$('rows').addEventListener('click',function(e){
-  var b=e.target.closest('.row'); if(!b) return;
-  selectDate(b.getAttribute('data-iso'),true);
-});
-function selectDate(iso,scroll){
-  selected=iso; renderEditor(); renderMonth();
-  if(scroll) window.scrollTo({top:0,behavior:reduced()?'auto':'smooth'});
-}
-function shiftMonth(n){
-  var d=new Date(view.y,view.m+n,1); view={y:d.getFullYear(),m:d.getMonth()}; renderMonth();
-}
-$('prevM').addEventListener('click',function(){shiftMonth(-1);});
-$('nextM').addEventListener('click',function(){shiftMonth(1);});
-$('thisM').addEventListener('click',function(){
-  var n=new Date(); view={y:n.getFullYear(),m:n.getMonth()}; renderMonth();
-});
-
-/* ---------- Cambio de día automático ---------- */
-function checkNewDay(){
-  var t=toISO(new Date());
-  if(t===todayISO) return;
-  var followed=(selected===todayISO);
-  todayISO=t;
-  if(followed){
-    selected=t; var n=new Date(); view={y:n.getFullYear(),m:n.getMonth()};
-    renderEditor();
-  }
-  renderMonth();
-}
-setInterval(checkNewDay,30000);
-document.addEventListener('visibilitychange',function(){ if(!document.hidden) checkNewDay(); });
-window.addEventListener('focus',checkNewDay);
 
 /* ---------- Mensajes ---------- */
 var toastTimer;
 function toast(msg){
-  var t=$('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show');},3500);
+  var t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},3200);
 }
 
-/* ---------- Copias en archivo ---------- */
-function backupObject(){
-  return {app:'registro-horarios',version:1,exportedAt:new Date().toISOString(),records:db.records};
-}
+/* ---------- Copias en archivo y Excel ---------- */
+function backupObject(){return {app:'registro-horarios',version:1,exportedAt:new Date().toISOString(),records:db.records};}
 function download(name,blob){
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},1000);
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
 }
 $('expJson').addEventListener('click',function(){
   var name='entrada-salida-'+toISO(new Date())+'.json';
@@ -397,23 +605,22 @@ $('expJson').addEventListener('click',function(){
     navigator.share({files:[file],title:'Copia de Entrada-Salida'}).catch(function(e){
       if(e&&e.name!=='AbortError') download(name,file);
     });
-  }else{ download(name,file); toast('Copia guardada en descargas.'); }
+  }else{download(name,file);toast('Copia guardada en descargas.');}
 });
 function mergeRecords(src){
   var n=0;
   Object.keys(src||{}).forEach(function(k){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
-    var r=src[k]||{}, out={};
-    var i=validTime(r.in), o=validTime(r.out);
+    var r=src[k]||{},out={},i=validTime(r.in),o=validTime(r.out);
     if(i) out.in=i; if(o) out.out=o;
     if(typeof r.info==='string'&&r.info.trim()) out.info=r.info;
-    if(out.in||out.out||out.info){ db.records[k]=out; n++; }
+    if(out.in||out.out||out.info){db.records[k]=out;n++;}
   });
   return n;
 }
-$('impJson').addEventListener('click',function(){ $('file').click(); });
+$('impJson').addEventListener('click',function(){$('file').click();});
 $('file').addEventListener('change',function(){
-  var f=this.files[0]; this.value=''; if(!f) return;
+  var f=this.files[0];this.value='';if(!f) return;
   var rd=new FileReader();
   rd.onload=function(){
     try{
@@ -421,37 +628,35 @@ $('file').addEventListener('change',function(){
       if(!o||o.app!=='registro-horarios'||!o.records) throw new Error('x');
       var cnt=Object.keys(o.records).length;
       if(!confirm('Se importarán '+cnt+' días. Si un día ya existe en este dispositivo, se reemplaza por el de la copia. ¿Continuar?')) return;
-      var n=mergeRecords(o.records); persist(); renderEditor(); renderMonth();
+      var n=mergeRecords(o.records);persist();renderAll();
       toast('Importados '+n+' días.');
-    }catch(e){ toast('El archivo no es una copia válida de esta app.'); }
+    }catch(e){toast('El archivo no es una copia válida de esta app.');}
   };
   rd.readAsText(f);
 });
-function csvCell(v){ v=String(v==null?'':v).replace(/\r?\n/g,' '); return '"'+v.replace(/"/g,'""')+'"'; }
-function csvRow(d,rec){
-  return [DAYS[d.getDay()],fmtDate(d),rec.in||'',rec.out||'',rec.info||''].map(csvCell).join(';');
-}
-var CSV_HEAD=['Día','Fecha','Entrada','Salida','Información'].map(csvCell).join(';');
+function csvCell(v){v=String(v==null?'':v).replace(/\r?\n/g,' ');return '"'+v.replace(/"/g,'""')+'"';}
+function csvRow(d,rec){return [DAYS[d.getDay()].toLowerCase(),fmtDate(d),rec.in||'',rec.out||'',rec.info||''].map(csvCell).join(';');}
+var CSV_HEAD=['Día','Fecha','Entrada','Salida','Anotación'].map(csvCell).join(';');
 function saveCSV(name,lines){
   download(name,new Blob(['\ufeff'+[CSV_HEAD].concat(lines).join('\r\n')],{type:'text/csv;charset=utf-8'}));
   toast('Archivo guardado en descargas.');
 }
 $('expMonth').addEventListener('click',function(){
-  var last=new Date(view.y,view.m+1,0).getDate(), lines=[];
-  for(var i=1;i<=last;i++){ var d=new Date(view.y,view.m,i); lines.push(csvRow(d,db.records[toISO(d)]||{})); }
+  var last=new Date(view.y,view.m+1,0).getDate(),lines=[];
+  for(var i=1;i<=last;i++){var d=new Date(view.y,view.m,i);lines.push(csvRow(d,db.records[toISO(d)]||{}));}
   saveCSV('entrada-salida-'+view.y+'-'+pad(view.m+1)+'.csv',lines);
 });
 $('expAll').addEventListener('click',function(){
   var lines=Object.keys(db.records).sort().map(function(k){return csvRow(fromISO(k),db.records[k]);});
-  if(!lines.length){ toast('Todavía no hay días guardados.'); return; }
+  if(!lines.length){toast('Todavía no hay días guardados.');return;}
   saveCSV('entrada-salida-completo.csv',lines);
 });
 
 /* ---------- Inicio ---------- */
-renderEditor(); renderMonth();
-if(navigator.storage&&navigator.storage.persist){ navigator.storage.persist().catch(function(){}); }
-if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+renderAll();tick();
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
 }
 })();
 </script>
