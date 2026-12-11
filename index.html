@@ -78,24 +78,22 @@ main{padding:12px 12px calc(88px + env(safe-area-inset-bottom))}
 @media (max-width:359px){.hero .ico{display:none}.hero{padding:12px}}
 
 /* ---------- Botones Entrada / Salida ---------- */
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.act{
-  position:relative;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;
-  padding:16px;border-radius:20px;border:1px solid transparent;color:#fff;text-align:left;
-  transition:transform .08s ease;
+.times{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;padding:14px;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
 }
-.act:active{transform:scale(.97)}
-.act .ic{width:40px;height:40px;stroke-width:1.9}
-.act b{font-size:1.55rem;line-height:1.1}
-.act small{font-size:.86rem;opacity:.92}
-.act.in{
-  background:linear-gradient(160deg,#2F80FF 0%,#1A6BFF 55%,#1457D6 100%);
-  border-color:rgba(255,255,255,.2);box-shadow:0 10px 26px rgba(26,107,255,.32);
+.tfld{min-width:0}
+.tfld label{display:flex;align-items:center;gap:7px;margin:0 0 8px 2px;color:var(--muted);font-size:1rem;font-weight:700}
+.tfld label .ic{width:20px;height:20px}
+.tfld.in label .ic{color:var(--blue-hi)}
+.tfld.out label .ic{color:#9FB0CC}
+.tbox{
+  width:100%;min-height:68px;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;
+  text-align:center;font-size:2.1rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--ink);
 }
-.act.out{background:linear-gradient(160deg,#4A5870 0%,#3A4558 100%);border-color:var(--slate-line)}
-.act .badge{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
-.act .badge[hidden]{display:none}
-.act .badge .ic{width:14px;height:14px;stroke-width:3}
+.tbox::placeholder{color:var(--dim);opacity:1}
+.tbox:focus{border-color:var(--blue-hi);outline:none;box-shadow:0 0 0 3px var(--blue-soft)}
+@media (max-width:359px){.times{padding:10px;gap:8px}.tbox{font-size:1.75rem;min-height:60px}}
 .notebtn{
   margin-top:10px;width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:9px;
   background:transparent;border:1.5px solid var(--line);border-radius:14px;color:var(--ink);font-weight:600;
@@ -180,9 +178,6 @@ main{padding:12px 12px calc(88px + env(safe-area-inset-bottom))}
   width:100%;min-height:58px;background:var(--bg);border:1.5px solid var(--line);border-radius:13px;text-align:center;
   font-size:1.65rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;
 }
-.hint{margin:10px 0 0;color:var(--muted);font-size:.86rem}
-.hint[hidden]{display:none}
-.tin.hl{border-color:var(--blue-hi)}
 .tin:focus{border-color:var(--blue-hi);outline:none;box-shadow:0 0 0 3px var(--blue-soft)}
 textarea{
   width:100%;min-height:112px;resize:vertical;background:var(--bg);border:1.5px solid var(--line);
@@ -200,7 +195,7 @@ textarea:focus{border-color:var(--blue-hi);outline:none;box-shadow:0 0 0 3px var
 }
 #toast.show{opacity:1}
 @media (min-width:900px){#toast{bottom:24px}}
-@media (prefers-reduced-motion:reduce){#toast,.act{transition:none}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
 <body>
@@ -238,17 +233,15 @@ textarea:focus{border-color:var(--blue-hi);outline:none;box-shadow:0 0 0 3px var
       </div>
     </div>
 
-    <div class="actions">
-      <button class="act in" id="bIn" type="button">
-        <span class="badge" id="bInOk" hidden><svg class="ic"><use href="#i-check"/></svg></span>
-        <svg class="ic"><use href="#i-in"/></svg>
-        <b>Entrada</b><small id="bInTxt">Registrar entrada</small>
-      </button>
-      <button class="act out" id="bOut" type="button">
-        <span class="badge" id="bOutOk" hidden><svg class="ic"><use href="#i-check"/></svg></span>
-        <svg class="ic"><use href="#i-out"/></svg>
-        <b>Salida</b><small id="bOutTxt">Registrar salida</small>
-      </button>
+    <div class="times">
+      <div class="tfld in">
+        <label for="mIn"><svg class="ic"><use href="#i-in"/></svg>Entrada</label>
+        <input class="tbox" id="mIn" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="5" placeholder="00:00" data-field="in">
+      </div>
+      <div class="tfld out">
+        <label for="mOut"><svg class="ic"><use href="#i-out"/></svg>Salida</label>
+        <input class="tbox" id="mOut" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="5" placeholder="00:00" data-field="out">
+      </div>
     </div>
     <button class="notebtn" id="bNote" type="button">
       <svg class="ic"><use href="#i-note"/></svg><span>Anotación del día</span><span class="dot" id="noteDot" hidden></span>
@@ -320,7 +313,6 @@ textarea:focus{border-color:var(--blue-hi);outline:none;box-shadow:0 0 0 3px var
       <div class="fld"><label for="sOut">Salida</label>
         <input class="tin" id="sOut" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="5" placeholder="00:00" data-field="out"></div>
     </div>
-    <p class="hint" id="shHint" hidden>Es la hora de este momento. Tocá Listo para guardarla, o escribí otra.</p>
     <div class="fld" style="margin-top:14px"><label for="sNote">Anotación</label>
       <textarea id="sNote" autocomplete="off"></textarea></div>
     <p class="saved" id="shSaved" role="status"></p>
@@ -387,14 +379,19 @@ function setRecord(iso,field,val){
 }
 
 /* ---------- Pantalla Mes: día y hora ---------- */
+function syncTimes(rec){
+  [['mIn','in'],['mOut','out']].forEach(function(c){
+    var inp=$(c[0]), v=rec[c[1]]||'';
+    if(document.activeElement!==inp&&inp.value!==v) inp.value=v;
+    inp.setAttribute('data-ok',v);
+  });
+}
 function renderToday(){
   var d=new Date(), rec=db.records[todayISO]||{};
   $('dayName').textContent=DAYS[fromISO(todayISO).getDay()];
   var t=fromISO(todayISO);
   $('dayLine').textContent=t.getDate()+' de '+MONTHS[t.getMonth()].toLowerCase()+' de '+t.getFullYear();
-  $('bInTxt').textContent=rec.in?'Registrada '+rec.in:'Registrar entrada';
-  $('bOutTxt').textContent=rec.out?'Registrada '+rec.out:'Registrar salida';
-  $('bInOk').hidden=!rec.in; $('bOutOk').hidden=!rec.out;
+  syncTimes(rec);
   $('noteDot').hidden=!rec.info;
 }
 var lastClock='';
@@ -415,9 +412,7 @@ setInterval(tick,1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick();});
 window.addEventListener('focus',tick);
 
-/* Entrada / Salida / Anotación: abren la ventana de hoy para completar o editar */
-$('bIn').addEventListener('click',function(){openSheet(todayISO,'in',this);});
-$('bOut').addEventListener('click',function(){openSheet(todayISO,'out',this);});
+/* Anotación: abre la ventana de hoy */
 $('bNote').addEventListener('click',function(){openSheet(todayISO,'note',this);});
 
 /* ---------- Calendario ---------- */
@@ -514,14 +509,6 @@ function openSheet(iso,focus,openerEl){
   $('shTitle').textContent=DAYS[d.getDay()]+' '+fmtDate(d)+(iso===todayISO?' · hoy':'');
   setTime($('sIn'),rec.in||'');setTime($('sOut'),rec.out||'');
   $('sNote').value=rec.info||'';
-  /* Si se abre desde Entrada o Salida y esa hora está vacía, se propone la hora de ahora (editable) */
-  var sug=false;
-  if((focus==='in'||focus==='out')&&iso===todayISO&&!rec[focus]){
-    $(focus==='in'?'sIn':'sOut').value=nowHM();sug=true;
-  }
-  $('sIn').classList.toggle('hl',focus==='in');
-  $('sOut').classList.toggle('hl',focus==='out');
-  $('shHint').hidden=!sug;
   $('shDel').hidden=!db.records[iso];
   $('shSaved').textContent='';
   $('sheetbg').hidden=false;
@@ -590,6 +577,8 @@ function fixHora(v){
     inp.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d;
   });
   inp.addEventListener('focus',function(){try{inp.select();}catch(e){}});
+  inp.addEventListener('mousedown',function(e){if(document.activeElement===inp){e.preventDefault();try{inp.select();}catch(x){}}});
+  inp.addEventListener('mouseup',function(e){e.preventDefault();});
   inp.addEventListener('keydown',function(e){
     if(e.key==='Enter'){e.preventDefault();inp.blur();$('shClose').click();}
   });
@@ -603,6 +592,31 @@ function fixHora(v){
       inp.value=f;inp.setAttribute('data-ok',f);
       setRecord(editing,field,f);
     }
+  });
+});
+
+/* Casillas de hora de la pantalla principal (siempre sobre el día de hoy) */
+[['mIn','in'],['mOut','out']].forEach(function(c){
+  var inp=$(c[0]), field=c[1];
+  inp.addEventListener('input',function(){
+    var d=inp.value.replace(/\D/g,'').slice(0,4);
+    inp.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d;
+  });
+  inp.addEventListener('focus',function(){try{inp.select();}catch(e){}});
+  inp.addEventListener('mousedown',function(e){if(document.activeElement===inp){e.preventDefault();try{inp.select();}catch(x){}}});
+  inp.addEventListener('mouseup',function(e){e.preventDefault();});
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();inp.blur();}});
+  inp.addEventListener('change',function(){
+    var f=fixHora(inp.value);
+    if(f===null){
+      inp.value=inp.getAttribute('data-ok')||'';
+      toast('Hora no válida. Usá formato de 24 horas, por ejemplo 18:00.');
+      return;
+    }
+    inp.value=f;inp.setAttribute('data-ok',f);
+    if(f===((db.records[todayISO]||{})[field]||'')) return;
+    setRecord(todayISO,field,f);
+    toast(f?((field==='in'?'Entrada':'Salida')+' guardada: '+f):((field==='in'?'Entrada':'Salida')+' borrada'));
   });
 });
 
