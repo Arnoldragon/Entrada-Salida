@@ -180,6 +180,9 @@ main{padding:12px 12px calc(88px + env(safe-area-inset-bottom))}
   width:100%;min-height:58px;background:var(--bg);border:1.5px solid var(--line);border-radius:13px;text-align:center;
   font-size:1.65rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;
 }
+.hint{margin:10px 0 0;color:var(--muted);font-size:.86rem}
+.hint[hidden]{display:none}
+.tin.hl{border-color:var(--blue-hi)}
 .tin:focus{border-color:var(--blue-hi);outline:none;box-shadow:0 0 0 3px var(--blue-soft)}
 textarea{
   width:100%;min-height:112px;resize:vertical;background:var(--bg);border:1.5px solid var(--line);
@@ -317,6 +320,7 @@ textarea:focus{border-color:var(--blue-hi);outline:none;box-shadow:0 0 0 3px var
       <div class="fld"><label for="sOut">Salida</label>
         <input class="tin" id="sOut" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="5" placeholder="00:00" data-field="out"></div>
     </div>
+    <p class="hint" id="shHint" hidden>Es la hora de este momento. Tocá Listo para guardarla, o escribí otra.</p>
     <div class="fld" style="margin-top:14px"><label for="sNote">Anotación</label>
       <textarea id="sNote" autocomplete="off"></textarea></div>
     <p class="saved" id="shSaved" role="status"></p>
@@ -411,16 +415,10 @@ setInterval(tick,1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick();});
 window.addEventListener('focus',tick);
 
-/* Entrada / Salida: registran la hora actual de hoy */
-function stamp(field){
-  var rec=db.records[todayISO]||{}, now=nowHM(), name=field==='in'?'entrada':'salida';
-  if(rec[field]&&!confirm('Ya hay una '+name+' registrada a las '+rec[field]+'. ¿Reemplazarla por '+now+'?')) return;
-  setRecord(todayISO,field,now);
-  toast((field==='in'?'Entrada':'Salida')+' registrada: '+now);
-}
-$('bIn').addEventListener('click',function(){stamp('in');});
-$('bOut').addEventListener('click',function(){stamp('out');});
-$('bNote').addEventListener('click',function(){openSheet(todayISO,true,this);});
+/* Entrada / Salida / Anotación: abren la ventana de hoy para completar o editar */
+$('bIn').addEventListener('click',function(){openSheet(todayISO,'in',this);});
+$('bOut').addEventListener('click',function(){openSheet(todayISO,'out',this);});
+$('bNote').addEventListener('click',function(){openSheet(todayISO,'note',this);});
 
 /* ---------- Calendario ---------- */
 function renderCalendar(){
@@ -510,17 +508,25 @@ document.querySelectorAll('.nav [data-view]').forEach(function(b){
 /* ---------- Ventana del día (corregir horas / anotación) ---------- */
 var editing=null, opener=null, noteTimer;
 function setTime(inp,v){inp.value=v;inp.setAttribute('data-ok',v);}
-function openSheet(iso,focusNote,openerEl){
+function openSheet(iso,focus,openerEl){
   editing=iso;opener=openerEl||null;
   var d=fromISO(iso), rec=db.records[iso]||{};
   $('shTitle').textContent=DAYS[d.getDay()]+' '+fmtDate(d)+(iso===todayISO?' · hoy':'');
   setTime($('sIn'),rec.in||'');setTime($('sOut'),rec.out||'');
   $('sNote').value=rec.info||'';
+  /* Si se abre desde Entrada o Salida y esa hora está vacía, se propone la hora de ahora (editable) */
+  var sug=false;
+  if((focus==='in'||focus==='out')&&iso===todayISO&&!rec[focus]){
+    $(focus==='in'?'sIn':'sOut').value=nowHM();sug=true;
+  }
+  $('sIn').classList.toggle('hl',focus==='in');
+  $('sOut').classList.toggle('hl',focus==='out');
+  $('shHint').hidden=!sug;
   $('shDel').hidden=!db.records[iso];
   $('shSaved').textContent='';
   $('sheetbg').hidden=false;
   document.body.style.overflow='hidden';
-  if(focusNote) setTimeout(function(){$('sNote').focus();},60); else $('shClose').focus({preventScroll:true});
+  if(focus==='note') setTimeout(function(){$('sNote').focus();},60); else $('shClose').focus({preventScroll:true});
 }
 function noteValue(){var v=$('sNote').value;return v.trim()?v:'';}
 function flushNote(){
@@ -535,7 +541,19 @@ function closeSheet(){
   editing=null;
   if(opener&&opener.focus&&document.body.contains(opener)) opener.focus({preventScroll:true});
 }
-$('shClose').addEventListener('click',closeSheet);
+function commitTimes(){
+  var saved=false;
+  [['sIn','in'],['sOut','out']].forEach(function(c){
+    var f=fixHora($(c[0]).value), cur=(db.records[editing]||{})[c[1]]||'';
+    if(f&&f!==cur){setRecord(editing,c[1],f);saved=true;}
+  });
+  return saved;
+}
+$('shClose').addEventListener('click',function(){
+  var saved=editing!==null&&commitTimes();
+  closeSheet();
+  if(saved) toast('Guardado');
+});
 $('sheetbg').addEventListener('click',function(e){if(e.target===this) closeSheet();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('sheetbg').hidden) closeSheet();});
 $('sNote').addEventListener('input',function(){
@@ -572,7 +590,11 @@ function fixHora(v){
     inp.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d;
   });
   inp.addEventListener('focus',function(){try{inp.select();}catch(e){}});
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();inp.blur();$('shClose').click();}
+  });
   inp.addEventListener('change',function(){
+    if(editing===null) return;
     var f=fixHora(inp.value);
     if(f===null){
       inp.value=inp.getAttribute('data-ok')||'';

@@ -1,5 +1,5 @@
 // Service worker de Entrada-Salida: guarda la app para que abra sin internet.
-// Si cambiás algún archivo de la app, subí el número de versión (v8 -> v9) para que se actualice.
+// Si cambiás algún archivo de la app, subí el número de versión (v9 -> v10) para que se actualice.
 //
 // Importante: GitHub Pages comparte el almacenamiento entre todas las apps del mismo usuario
 // (arnoldragon.github.io). Por eso esta app SOLO borra cachés con su propio prefijo y nunca
@@ -7,7 +7,7 @@
 // la app sigue abriendo sin internet.
 
 const PREFIX = 'entrada-salida-';
-const CACHE = PREFIX + 'v8';
+const CACHE = PREFIX + 'v9';
 const SCOPE_PATH = new URL('./', self.location).pathname;
 const FILES = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 const PATHS = FILES.map((f) => SCOPE_PATH + f);
